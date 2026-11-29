@@ -1,0 +1,26 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* TeamUP Brand Colors */
+  --color-navy: #172554;
+  --color-blue: #2563EB;
+  --color-teal: #2DD4BF;
+  --color-amber: #F59E0B;
+
+  /* Neutral Colors */
+  --color-charcoal: #4A4A4A;
+  --color-white: #F8FAFC;
+  --color-light-gray: #E2E8F0;
+
+  /* Status Colors */
+  --color-success: #16A34A;
+  --color-error: #B91C1C;
+
+  /* Typography */
+  --font-primary: 'Plus Jakarta Sans', sans-serif;
+
+  /* General Styling */
+  --border-radius: 12px;
+  --transition: 0.2s ease;
+}
