@@ -13,6 +13,15 @@ import { supabase } from './lib/supabase'
 
 const AppState = createContext(null)
 const AdaptivePageContext = createContext(null)
+const pendingVerificationEmailKey = 'teamup_pending_verification_email'
+function rememberPendingVerificationEmail(email) {
+  try {
+    if (email) window.sessionStorage.setItem(pendingVerificationEmailKey, email)
+    else window.sessionStorage.removeItem(pendingVerificationEmailKey)
+  } catch {
+    // The verification flow remains available in memory when storage is blocked.
+  }
+}
 const emptyRegistrationDraft = { fullName: '', email: '', password: '', university: '' }
 const emptyProfile = { id: '', name: 'Student', email: '', university: '', major: '', year: '', skills: [], bio: '' }
 const emptyPreferences = { skills: [], interests: [], availability: [], workStyle: '', commitment: '' }
@@ -162,7 +171,13 @@ function App() {
   const location = useLocation()
   const [authState, setAuthState] = useState({ loading: true, user: null, hasPreferences: false })
   const [registrationDraft, setRegistrationDraft] = useState(emptyRegistrationDraft)
-  const [signupComplete, setSignupComplete] = useState('')
+  const [verificationEmail, setVerificationEmail] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(pendingVerificationEmailKey) || ''
+    } catch {
+      return ''
+    }
+  })
   const [profile,setProfile]=useState({ ...emptyProfile })
   const [preferences,setPreferences]=useState({ ...emptyPreferences })
 
@@ -262,17 +277,25 @@ function App() {
   const [receivedInvites,setReceivedInvites]=useState([{team:'CareBot',teamSlug:'carebot',category:'Teach Hackathon',match:87,missing:'Frontend Dev or Python',members:2,status:'Pending'}])
   const [joinRequests,setJoinRequests]=useState(initialJoinRequests)
   const [chatMessages,setChatMessages]=useState(initialChat)
-  const value=useMemo(()=>({teamDraft,setTeamDraft,teams,setTeams,profile,setProfile,preferences,setPreferences,messages,sentInvites,setSentInvites,receivedInvites,setReceivedInvites,joinRequests,setJoinRequests,chatMessages,setChatMessages,authState,setAuthState,registrationDraft,setRegistrationDraft,signupComplete,setSignupComplete}),[teamDraft,teams,profile,preferences,messages,sentInvites,receivedInvites,joinRequests,chatMessages,authState,setAuthState,registrationDraft,signupComplete])
+  const value=useMemo(()=>({teamDraft,setTeamDraft,teams,setTeams,profile,setProfile,preferences,setPreferences,messages,sentInvites,setSentInvites,receivedInvites,setReceivedInvites,joinRequests,setJoinRequests,chatMessages,setChatMessages,authState,setAuthState,registrationDraft,setRegistrationDraft,verificationEmail,setVerificationEmail}),[teamDraft,teams,profile,preferences,messages,sentInvites,receivedInvites,joinRequests,chatMessages,authState,setAuthState,registrationDraft,verificationEmail])
   const openPaths = ['/','/login','/complete-profile']
   const isOpenPath = openPaths.includes(location.pathname)
-  const canContinueSignup = location.pathname === '/set-preferences' && (Boolean(registrationDraft.email && registrationDraft.password) || Boolean(signupComplete))
-  if (authState.loading && (!isOpenPath || location.pathname === '/complete-profile') && !canContinueSignup) return <main className="login-page" aria-live="polite">Checking your account…</main>
-  if (!authState.loading && !authState.user && !isOpenPath && !canContinueSignup) return <Navigate to={location.pathname === '/set-preferences' ? '/complete-profile' : '/login'} replace state={{ from: location.pathname }} />
-  if (!authState.loading && authState.user && !authState.hasPreferences && location.pathname !== '/set-preferences') return <Navigate to="/set-preferences" replace />
-  if (!authState.loading && authState.user && authState.hasPreferences && ['/set-preferences','/complete-profile','/','/login'].includes(location.pathname)) return <Navigate to="/home" replace />
+  const canContinueSignup = location.pathname === '/set-preferences' && Boolean(
+    registrationDraft.fullName.trim() &&
+    registrationDraft.email.trim() &&
+    registrationDraft.password &&
+    registrationDraft.university.trim()
+  )
+  const canContinueVerification = location.pathname === '/verify-email' && Boolean(verificationEmail)
+  const emailIsUnverified = Boolean(authState.user && !(authState.user.email_confirmed_at || authState.user.confirmed_at))
+  if (authState.loading && (!isOpenPath || location.pathname === '/complete-profile') && !canContinueSignup && !canContinueVerification) return <main className="login-page" aria-live="polite">Checking your account…</main>
+  if (!authState.loading && !authState.user && !isOpenPath && !canContinueSignup && !canContinueVerification) return <Navigate to={location.pathname === '/set-preferences' ? '/complete-profile' : '/login'} replace state={{ from: location.pathname }} />
+  if (!authState.loading && emailIsUnverified && !isOpenPath && !canContinueVerification) return <Navigate to={verificationEmail ? '/verify-email' : '/login'} replace />
+  if (!authState.loading && authState.user && !emailIsUnverified && !authState.hasPreferences && !canContinueSignup && location.pathname !== '/verify-email') return <Navigate to="/complete-profile" replace />
+  if (!authState.loading && authState.user && !emailIsUnverified && authState.hasPreferences && ['/set-preferences','/complete-profile','/','/login'].includes(location.pathname)) return <Navigate to="/home" replace />
 
   return <AppState.Provider value={value}><Routes>
-    <Route path="/" element={<Login/>}/><Route path="/login" element={<Login/>}/><Route path="/home" element={<Home/>}/><Route path="/hackathons" element={<Hackathons/>}/>
+    <Route path="/" element={<Login/>}/><Route path="/login" element={<Login/>}/><Route path="/verify-email" element={<VerifyEmail/>}/><Route path="/home" element={<Home/>}/><Route path="/hackathons" element={<Hackathons/>}/>
     <Route path="/find-teams" element={<FindTeams/>}/><Route path="/find-teammates" element={<FindTeammates/>}/><Route path="/students/:slug" element={<StudentProfile/>}/><Route path="/find-teams-ai" element={<NavigateLegacy/>}/>
     <Route path="/complete-profile" element={<CompleteProfile/>}/><Route path="/set-preferences" element={<SetPreferences/>}/><Route path="/search" element={<SearchResults/>}/><Route path="/search/hackathons" element={<SearchCategory type="hackathons"/>}/><Route path="/search/teams" element={<SearchCategory type="teams"/>}/><Route path="/search/students" element={<SearchCategory type="students"/>}/>
     <Route path="/competitions/:slug" element={<CompetitionDetails/>}/><Route path="/available-teams" element={<AvailableTeams/>}/><Route path="/create-team" element={<CreateTeam/>}/><Route path="/team-setup" element={<TeamSetup/>}/>
@@ -285,8 +308,9 @@ function App() {
 function NavigateLegacy(){return <Navigate to="/find-teams" replace/>}
 
 function Login() {
-  const { setAuthState, setProfile, setPreferences, setRegistrationDraft, setSignupComplete } = useAppState()
+  const { setAuthState, setProfile, setPreferences, setRegistrationDraft, setVerificationEmail } = useAppState()
   const nav = useNavigate()
+  const location = useLocation()
   const ad = useAdaptiveForm('login')
   const [authError, setAuthError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -315,8 +339,9 @@ function Login() {
     setLoading(true)
 
     try {
+      const email = f.elements.email.value.trim()
       const { data, error } = await supabase.auth.signInWithPassword({
-        email: f.elements.email.value.trim(),
+        email,
         password: f.elements.password.value
       })
 
@@ -358,12 +383,20 @@ function Login() {
         commitment: profileData.commitment_level || ''
       })
       setRegistrationDraft(emptyRegistrationDraft)
-      setSignupComplete('')
+      setVerificationEmail('')
+      rememberPendingVerificationEmail('')
 
       nav(hasPreferences ? '/home' : '/set-preferences')
 
     } catch (error) {
       ad.recordError('login', 'Authentication failed')
+      if (/email not confirmed|email.*confirm/i.test(error.message || '')) {
+        const email = f.elements.email.value.trim()
+        setVerificationEmail(email)
+        rememberPendingVerificationEmail(email)
+        nav('/verify-email')
+        return
+      }
       setAuthError(error.message || 'Login failed. Please try again.')
     } finally {
       setLoading(false)
@@ -378,6 +411,7 @@ function Login() {
         <p className="login-subtitle">
           Smart teammate matching for your next hackathon
         </p>
+        {location.state?.verificationSuccess && <p className="verification-success" role="status">Your email is verified. You can now log in.</p>}
         <span className="login-switch-label">Login / Sign Up</span>
 
         <form
@@ -667,9 +701,10 @@ function TeamSetup(){
 }
 
 function SetPreferences() {
-  const { preferences, setPreferences, authState, setAuthState, registrationDraft, setRegistrationDraft, setSignupComplete, signupComplete } = useAppState()
+  const { preferences, setPreferences, authState, setAuthState, registrationDraft, setVerificationEmail } = useAppState()
   const nav = useNavigate()
   const ad = useAdaptiveForm('set-preferences', { idle: true })
+  const saveInProgress = useRef(false)
 
   const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -716,6 +751,8 @@ function SetPreferences() {
       return
     }
 
+    if (saveInProgress.current) return
+    saveInProgress.current = true
     setSaving(true)
 
     try {
@@ -738,15 +775,25 @@ function SetPreferences() {
         })
         if (error) throw error
         if (!data.user) throw new Error('Supabase did not return a new user. Please try again.')
+        if (data.user.identities?.length === 0) throw new Error('We could not create an account with that email. Try logging in or use a different email.')
 
-        if (data.session) {
-          const { error: signOutError } = await supabase.auth.signOut()
-          if (signOutError) throw signOutError
-          setAuthState({ loading: false, user: null, hasPreferences: false })
+        const requiresEmailConfirmation = !(data.user.email_confirmed_at || data.user.confirmed_at)
+        if (!requiresEmailConfirmation) {
+          throw new Error('Email confirmation is not enabled for this Supabase project. Enable Confirm email to require a verification code.')
         }
 
-        setRegistrationDraft(emptyRegistrationDraft)
-        setSignupComplete(registrationDraft.email)
+        // Supabase may return a session for an unconfirmed account. Clear it locally,
+        // while still routing the user directly to OTP verification.
+        if (data.session) {
+          await supabase.auth.signOut({ scope: 'local' })
+          const { data: sessionData } = await supabase.auth.getSession()
+          if (!sessionData.session) setAuthState({ loading: false, user: null, hasPreferences: false })
+        }
+
+        const email = registrationDraft.email.trim()
+        setVerificationEmail(email)
+        rememberPendingVerificationEmail(email)
+        nav('/verify-email')
         return
       }
 
@@ -780,6 +827,7 @@ function SetPreferences() {
       ad.recordError('preferences', 'Preferences could not be saved')
       setSaveError(error.message || 'Could not save preferences. Please try again.')
     } finally {
+      saveInProgress.current = false
       setSaving(false)
     }
   }
@@ -787,18 +835,7 @@ function SetPreferences() {
   return (
     <PageFrame activeNav={false} showHeader={false} adaptive={false}>
       <main className="page-content destination-content">
-        {signupComplete ? (
-          <>
-            <h1>Email Verification</h1>
-            <div className="setup-summary" role="status" aria-live="polite">
-              <h2>Check your inbox</h2>
-              <p>We created your TeamUP account and sent a verification link to <strong>{signupComplete}</strong>.</p>
-              <p>Verify your email, then log in to continue to Home.</p>
-            </div>
-            <Link className="button button-blue detail-action" to="/login">Go to Login</Link>
-            <AdaptiveStatus {...ad.status} />
-          </>
-        ) : <>
+        <>
         <h1 className="page-title-with-back">
           <Link to="/complete-profile" aria-label="Back to previous page">
             <ArrowLeft />
@@ -878,11 +915,222 @@ function SetPreferences() {
             {saving ? 'Saving...' : 'Save Preferences'}
           </button>
         </div>
-        </>}
+        </>
       </main>
     </PageFrame>
   )
 }
+
+function VerifyEmail() {
+  const { verificationEmail, setVerificationEmail, setRegistrationDraft, setAuthState } = useAppState()
+  const navigate = useNavigate()
+  const [code, setCode] = useState('')
+  const [verifying, setVerifying] = useState(false)
+  const [resending, setResending] = useState(false)
+  const [secondsLeft, setSecondsLeft] = useState(60)
+  const [errorMessage, setErrorMessage] = useState('')
+  const [statusMessage, setStatusMessage] = useState('')
+  const inputRef = useRef(null)
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
+
+  useEffect(() => {
+    if (!secondsLeft) return undefined
+
+    const timer = window.setInterval(
+      () => setSecondsLeft(seconds => Math.max(0, seconds - 1)),
+      1000
+    )
+
+    return () => window.clearInterval(timer)
+  }, [secondsLeft])
+
+  const handleVerify = async event => {
+    event.preventDefault()
+
+    if (code.length !== 8 || verifying || !verificationEmail) return
+
+    setVerifying(true)
+    setErrorMessage('')
+    setStatusMessage('')
+
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        email: verificationEmail,
+        token: code,
+        type: 'signup'
+      })
+
+      if (error) throw error
+
+      const verifiedUser = data?.user
+
+      if (
+        !verifiedUser ||
+        !(verifiedUser.email_confirmed_at || verifiedUser.confirmed_at)
+      ) {
+        throw new Error(
+          'Supabase did not confirm this email. Please check the code and try again.'
+        )
+      }
+
+      if (data.session) {
+        const { error: signOutError } = await supabase.auth.signOut({
+          scope: 'local'
+        })
+
+        const { data: sessionData } = await supabase.auth.getSession()
+
+        if (sessionData.session) {
+          throw signOutError || new Error(
+            'Email was verified, but this session could not be cleared. Please try again.'
+          )
+        }
+      }
+
+      setAuthState({
+        loading: false,
+        user: null,
+        hasPreferences: false
+      })
+
+      setRegistrationDraft(emptyRegistrationDraft)
+      setVerificationEmail('')
+      rememberPendingVerificationEmail('')
+      setCode('')
+
+      navigate('/login', {
+        replace: true,
+        state: { verificationSuccess: true }
+      })
+    } catch (error) {
+      const message = error.message || ''
+
+      setErrorMessage(
+        /expired|invalid|token|used|otp/i.test(message)
+          ? 'That code is incorrect, expired, or already used. Request a new code and try again.'
+          : message || 'Could not verify your email. Check your connection and try again.'
+      )
+    } finally {
+      setVerifying(false)
+    }
+  }
+
+  const handleResend = async () => {
+    if (secondsLeft > 0 || resending || !verificationEmail) return
+
+    setResending(true)
+    setErrorMessage('')
+    setStatusMessage('')
+
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: verificationEmail
+      })
+
+      if (error) throw error
+
+      setCode('')
+      setSecondsLeft(60)
+      setStatusMessage('A new verification code has been sent.')
+    } catch (error) {
+      setErrorMessage(
+        error.message || 'The code could not be resent. Check your connection and try again.'
+      )
+    } finally {
+      setResending(false)
+    }
+  }
+
+  return (
+    <PageFrame activeNav={false} showHeader={false} adaptive={false}>
+      <main className="page-content destination-content email-verification-page">
+        <h1 className="page-title-with-back">
+          <Link to="/complete-profile" aria-label="Back to registration">
+            <ArrowLeft />
+          </Link>
+          Verify Your Email
+        </h1>
+
+        <p className="page-subtitle">
+          Enter the eight-digit code we sent to{' '}
+          <strong>{verificationEmail || 'your email address'}</strong>.
+        </p>
+
+        <form className="profile-form" onSubmit={handleVerify} noValidate>
+          <label htmlFor="email-otp">Email verification code</label>
+
+          <input
+            ref={inputRef}
+            id="email-otp"
+            name="otp"
+            className="otp-code-input"
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{8}"
+            maxLength={8}
+            value={code}
+            onChange={event => {
+              setCode(event.target.value.replace(/\D/g, '').slice(0, 8))
+              setErrorMessage('')
+            }}
+            aria-describedby="otp-hint"
+            aria-invalid={Boolean(errorMessage)}
+            disabled={!verificationEmail || verifying}
+          />
+
+          <small id="otp-hint">
+            Enter all eight digits. You can paste the full code.
+          </small>
+
+          {errorMessage && (
+            <p className="form-error" role="alert">
+              {errorMessage}
+            </p>
+          )}
+
+          {statusMessage && (
+            <p className="verification-success" role="status">
+              {statusMessage}
+            </p>
+          )}
+
+          <button
+            className="button button-blue"
+            type="submit"
+            disabled={code.length !== 8 || verifying || !verificationEmail}
+          >
+            {verifying ? 'Verifying…' : 'Verify Email'}
+          </button>
+        </form>
+
+        <button
+          className="button button-outline resend-code-button"
+          type="button"
+          onClick={handleResend}
+          disabled={secondsLeft > 0 || resending || !verificationEmail}
+        >
+          {resending
+            ? 'Sending…'
+            : secondsLeft > 0
+              ? `Resend Code in ${secondsLeft}s`
+              : 'Resend Code'}
+        </button>
+
+        {!verificationEmail && (
+          <p className="form-error" role="alert">
+            No pending verification email was found. Please start registration again.
+          </p>
+        )}
+      </main>
+    </PageFrame>
+  )
+}
+
 function SkillPicker({value,onChange,label='Skills'}){
   const [adding,setAdding]=useState(false)
   const [customSkill,setCustomSkill]=useState('')
@@ -905,7 +1153,7 @@ function SkillPicker({value,onChange,label='Skills'}){
 function ChoiceSection({title,options,value,onChange}){return <section className="preference-section"><h2>{title}<small>Choose one</small></h2><div className="choice-row">{options.map(o=><button key={o} type="button" aria-pressed={value===o} className={`choice-chip ${value===o?'selected':''}`} onClick={()=>onChange(o)}>{o}</button>)}</div></section>}
 
 function CompleteProfile() {
-  const { setProfile, registrationDraft, setRegistrationDraft, setSignupComplete } = useAppState()
+  const { authState, setProfile, registrationDraft, setRegistrationDraft, setVerificationEmail } = useAppState()
   const nav = useNavigate()
   const [confirm, setConfirm] = useState('')
 
@@ -950,9 +1198,12 @@ function CompleteProfile() {
     const password = f.elements.password.value
     const university = f.elements.university.value.trim()
 
-    setSignupComplete('')
+    setVerificationEmail('')
+    rememberPendingVerificationEmail('')
     setRegistrationDraft({ fullName, email, password, university })
-    setProfile(p => ({ ...p, name: fullName, email, university }))
+    if (!authState.user) {
+      setProfile(p => ({ ...p, name: fullName, email, university }))
+    }
     nav('/set-preferences')
   }
 
@@ -1169,7 +1420,7 @@ function EditProfile(){
   }
   return <PageFrame><main className="page-content destination-content"><h1 className="page-title-with-back"><Link to="/profile" aria-label="Back to profile"><ArrowLeft/></Link> Edit Profile</h1><form className="profile-form edit-profile-form" onSubmit={save}><label>Personal Information<input name="name" defaultValue={profile.name} required/><small>{profile.email}</small></label><label>Academic Information<input name="university" defaultValue={profile.university}/><input name="major" defaultValue={profile.major}/></label><SkillPicker label="Skills and Experience" value={skills} onChange={nextSkills=>setSkills(uniqueSkills(nextSkills))}/><label>Interests and Availability<input defaultValue={groups[3][1]}/></label><label>Teammate Preferences<input defaultValue={groups[4][1]}/></label><label>About<textarea name="bio" rows="3" defaultValue={profile.bio}/></label>{saveError&&<p className="form-error" role="alert">{saveError}</p>}<button className="button button-blue" type="submit" disabled={saving}>{saving?'Saving...':'Save Changes'}</button></form></main></PageFrame>
 }
-function AccountSettings(){const nav=useNavigate();const {profile,setRegistrationDraft,setSignupComplete}=useAppState();const [expanded,setExpanded]=useState('');const [logoutError,setLogoutError]=useState('');const rows=['Email address','Password','Notifications','Privacy'];const logout=async()=>{setLogoutError('');try{const {error}=await supabase.auth.signOut();if(error)throw error;setRegistrationDraft(emptyRegistrationDraft);setSignupComplete('');nav('/login',{replace:true})}catch(error){setLogoutError(error.message||'Could not log out. Please try again.')}};return <PageFrame><main className="page-content destination-content"><h1 className="page-title-with-back"><Link to="/profile" aria-label="Back to profile"><ArrowLeft/></Link> Account Settings</h1><div className="settings-list">{rows.map(x=><section className="settings-item" key={x}><button onClick={()=>setExpanded(expanded===x?'':x)}>{x}<ChevronRight className={expanded===x?'turned':''}/></button>{expanded===x&&<div className="settings-detail">{x==='Notifications'?<label><input type="checkbox" defaultChecked/> Enable app notifications</label>:x==='Privacy'?<label><input type="checkbox" defaultChecked/> Show my profile to teammates</label>:x==='Email address'?<p>Current email: {profile.email}</p>:<p>Password changes are not connected to an account service in this prototype.</p>}</div>}</section>)}</div>{logoutError&&<p className="form-error" role="alert">{logoutError}</p>}<button className="button button-danger logout-button" onClick={logout}>Log Out</button></main></PageFrame>}
+function AccountSettings(){const nav=useNavigate();const {profile,setRegistrationDraft,setVerificationEmail}=useAppState();const [expanded,setExpanded]=useState('');const [logoutError,setLogoutError]=useState('');const rows=['Email address','Password','Notifications','Privacy'];const logout=async()=>{setLogoutError('');try{const {error}=await supabase.auth.signOut();if(error)throw error;setRegistrationDraft(emptyRegistrationDraft);setVerificationEmail('');rememberPendingVerificationEmail('');nav('/login',{replace:true})}catch(error){setLogoutError(error.message||'Could not log out. Please try again.')}};return <PageFrame><main className="page-content destination-content"><h1 className="page-title-with-back"><Link to="/profile" aria-label="Back to profile"><ArrowLeft/></Link> Account Settings</h1><div className="settings-list">{rows.map(x=><section className="settings-item" key={x}><button onClick={()=>setExpanded(expanded===x?'':x)}>{x}<ChevronRight className={expanded===x?'turned':''}/></button>{expanded===x&&<div className="settings-detail">{x==='Notifications'?<label><input type="checkbox" defaultChecked/> Enable app notifications</label>:x==='Privacy'?<label><input type="checkbox" defaultChecked/> Show my profile to teammates</label>:x==='Email address'?<p>Current email: {profile.email}</p>:<p>Password changes are not connected to an account service in this prototype.</p>}</div>}</section>)}</div>{logoutError&&<p className="form-error" role="alert">{logoutError}</p>}<button className="button button-danger logout-button" onClick={logout}>Log Out</button></main></PageFrame>}
 function FilterPanel({type='student',selected,onToggle,onApply,onClose}){
   const groups=filterGroupsFor(type)
   return <div className="filter-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)onClose()}}><section className="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="filter-title"><div className="filter-title"><h2 id="filter-title">Filters</h2><button type="button" onClick={onClose} aria-label="Close filters"><X/></button></div>{groups.map(([key,title,items])=><section key={key}><h3>{title}</h3><div className="choice-row">{items.map(item=><button type="button" key={item} className={`choice-chip ${selected[key].includes(item)?'selected':''}`} aria-pressed={selected[key].includes(item)} onClick={()=>onToggle(key,item)}>{item}</button>)}</div></section>)}<section><h3>Availability &amp; team size</h3><p>Weekdays · Weekends · Flexible</p><p>Team limits: Medathon 2–4 · Smart Hajj 2–5 · Green Future 3–6</p></section><button type="button" className="button button-blue" onClick={onApply}>Apply Filters</button></section></div>

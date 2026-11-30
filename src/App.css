@@ -199,6 +199,15 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
 .profile-form .custom-skill-form input { width: 0; min-width: 0; min-height: 48px; padding: 10px 12px; border: 1px solid #dce5f2; color: var(--color-navy); background: #fff; }
 .profile-form .custom-skill-form .button { width: auto; min-width: 72px; max-width: max-content; flex: 0 0 auto; min-height: 48px; margin: 0; padding: 0 16px; font-size: 15px; }
 .profile-form .button { width: 100%; }
+.email-verification-page { max-width: 560px; }
+.email-verification-page .page-subtitle strong { overflow-wrap: anywhere; }
+.email-verification-page .profile-form { gap: 12px; }
+.email-verification-page .profile-form > label { margin: 0; font-size: 15px; }
+.email-verification-page .profile-form > small { color: #64748b; }
+.email-verification-page .otp-code-input { min-height: 60px; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: .38em; }
+.email-verification-page .profile-form .button { margin-top: 4px; }
+.resend-code-button { width: 100%; margin-top: 14px; }
+.verification-success { margin: 12px 0; color: #166534; font-size: 14px; text-align: center; }
 .setup-summary { margin: 14px 0; padding: 17px 16px; border: 1px solid #dce5f2; border-radius: 15px; background: #f8fafc; }
 .setup-summary h2 { margin-bottom: 6px; font-size: 14px; }
 .setup-summary p { color: #555; line-height: 1.5; }
