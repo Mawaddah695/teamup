@@ -12,10 +12,10 @@ export function useAdaptiveUI({ totalErrors, hesitationCount, screen = 'unknown'
   // Dynamic Error Adaptation: show helpful hints
   const helpMode = totalErrors >= THRESHOLDS.helpErrors || hesitationCount >= 1;
 
-  // Cognitive Load Reduction: hide non-essential elements
+  // Feature 4 - Cognitive Load Reduction: simplify/hide optional items after repeated hesitation
   const simplified = hesitationCount >= THRESHOLDS.simplifyHesitations && !showOptional;
 
-  // Auto High-Contrast: many errors, or some errors plus repeated hesitation (fatigue signs)
+  // Feature 5 - Auto High-Contrast: many errors, or combo of errors + hesitation
   const autoContrast =
     totalErrors >= THRESHOLDS.contrastErrors ||
     (totalErrors >= THRESHOLDS.contrastComboErrors &&
@@ -29,7 +29,7 @@ export function useAdaptiveUI({ totalErrors, hesitationCount, screen = 'unknown'
 
   useEffect(() => () => document.documentElement.classList.remove('high-contrast'), []);
 
-  // Log and announce each change once
+  // Log and announce transitions cleanly
   useEffect(() => {
     const p = prev.current;
     if (helpMode && !p.help) {
@@ -41,18 +41,28 @@ export function useAdaptiveUI({ totalErrors, hesitationCount, screen = 'unknown'
       setAnnouncement('We hid optional items to keep things simple. You can show them again.');
     }
     if (highContrast && !p.contrast) {
-      logFriction('adaptation', { screen, change: 'high_contrast_on', totalErrors, hesitationCount });
+      const source = manualContrast === true ? 'manual_high_contrast_on' : 'high_contrast_on';
+      logFriction('adaptation', { screen, change: source, totalErrors, hesitationCount });
       setAnnouncement('High contrast mode turned on to make the page easier to read.');
+    } else if (!highContrast && p.contrast) {
+      setAnnouncement('Standard contrast restored.');
     }
     prev.current = { help: helpMode, simplified, contrast: highContrast };
-  }, [helpMode, simplified, highContrast, screen, totalErrors, hesitationCount]);
+  }, [helpMode, simplified, highContrast, manualContrast, screen, totalErrors, hesitationCount]);
+
+  const toggleContrast = () => {
+    setManualContrast((prevManual) => {
+      const nextState = !(prevManual === null ? autoContrast : prevManual);
+      return nextState;
+    });
+  };
 
   return {
     helpMode,
     simplified,
     highContrast,
     announcement,
-    toggleContrast: () => setManualContrast(!highContrast),
+    toggleContrast,
     showOptionalFields: () => setShowOptional(true),
   };
 }

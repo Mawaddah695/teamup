@@ -31,5 +31,12 @@ export const FIELD_HINTS = {
   password: 'Choose a password with at least 8 characters.',
   confirm: 'Type the same password again so we can check it matches.',
   university: 'Type the name of your university, for example: Umm Al-Qura University.',
+  name: 'Choose a clear, short name for your team or profile.',
+  idea: 'Briefly describe the problem you want to solve and who it helps.',
+  major: 'Include your degree major and current year, for example: AI Student, 4th year.',
+  skills: 'Separate your skills with commas, for example: Python, UI/UX, Data Analysis.',
+  bio: 'Write 1–2 sentences about your strengths and what you enjoy building.',
+  search: 'Try searching by skill (Python, UI/UX), hackathon name, or city.',
+  message: 'Introduce yourself and mention your role or availability for the hackathon.',
   'page-idle': 'Take your time. Fewer options are shown now. Use "Show all options" to see everything.',
 };
