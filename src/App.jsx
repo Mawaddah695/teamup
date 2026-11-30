@@ -6,10 +6,10 @@ import khalidPortrait from './assets/figma/khalid.jpg'
 import omarPortrait from './assets/figma/omar.jpg'
 import profilePortrait from './assets/figma/user.jpg'
 import './App.css'
-import './adaptive/adaptive.css'
-import { useAdaptiveForm } from './adaptive/useAdaptiveForm'
-import AdaptiveStatus, { FieldError } from './adaptive/AdaptiveStatus'
-import FrictionPanel from './adaptive/FrictionPanel'
+import './Adaptive/adaptive.css'
+import { useAdaptiveForm } from './Adaptive/useAdaptiveForm'
+import AdaptiveStatus, { FieldError } from './Adaptive/AdaptiveStatus'
+import FrictionPanel from './Adaptive/FrictionPanel'
 
 const AppState = createContext(null)
 let nextJoinRequestId = 1
