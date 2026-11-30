@@ -153,6 +153,7 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
 .profile-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid #dce5f2; color: var(--color-navy); text-decoration: none; font-size: 13px; font-weight: 600; }
 .profile-edit { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 18px; border: 1px solid #dce5f2; border-radius: 11px; color: var(--color-blue); text-decoration: none; font-weight: 600; }
 .avatar-photo { width: 56px; height: 56px; display: block; flex: 0 0 auto; border-radius: 50%; object-fit: cover; }
+.avatar-initials { display: grid; flex: 0 0 auto; place-items: center; color: #fff; font-weight: 700; }
 .button-outline { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--color-blue); color: var(--color-blue); background: #fff; text-decoration: none; }
 .button-success { color: #fff; background: var(--color-success); }
 .button-danger { color: #fff; background: var(--color-error); }
@@ -184,6 +185,19 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
 .choice-chip { min-height: 42px; padding: 0 12px; border: 1px solid #dce5f2; border-radius: 10px; color: var(--color-navy); background: #fff; cursor: pointer; }
 .choice-chip.selected { border: 2px solid var(--color-blue); }
 .choice-chip span { margin-left: 10px; font-weight: 700; }
+.skill-picker { min-width: 0; margin: 0; padding: 0; border: 0; }
+.skill-picker legend { margin-bottom: 10px; color: var(--color-navy); font-weight: 600; }
+.selected-skills { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; }
+.selected-skill { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 6px 9px; border-radius: 9px; color: var(--color-blue); background: #edf4ff; font-size: 12px; overflow-wrap: anywhere; }
+.selected-skill button { display: inline-grid; width: 24px; height: 24px; place-items: center; border: 0; border-radius: 50%; color: inherit; background: transparent; cursor: pointer; font-size: 17px; }
+.selected-skill button:focus-visible,.skill-picker button:focus-visible,.custom-skill-form input:focus-visible { outline: 3px solid #7ca9ff; outline-offset: 2px; }
+.add-skill-button { color: var(--color-blue); font-weight: 700; }
+.custom-skill-form { display: grid; gap: 7px; margin-top: 12px; color: var(--color-navy); font-size: 13px; font-weight: 600; }
+.custom-skill-form > div { width: 100%; min-width: 0; display: flex; align-items: stretch; gap: 8px; }
+.custom-skill-form input { box-sizing: border-box; width: 0; min-width: 0; max-width: none; flex: 1 1 0%; display: block; min-height: 48px; padding: 10px 12px; border: 1px solid #dce5f2; border-radius: 10px; color: var(--color-navy); background: #fff; font: inherit; }
+.custom-skill-form .button { box-sizing: border-box; width: auto; min-width: 72px; max-width: max-content; flex: 0 0 auto; min-height: 48px; margin: 0; padding: 0 16px; font-size: 15px; }
+.profile-form .custom-skill-form input { width: 0; min-width: 0; min-height: 48px; padding: 10px 12px; border: 1px solid #dce5f2; color: var(--color-navy); background: #fff; }
+.profile-form .custom-skill-form .button { width: auto; min-width: 72px; max-width: max-content; flex: 0 0 auto; min-height: 48px; margin: 0; padding: 0 16px; font-size: 15px; }
 .profile-form .button { width: 100%; }
 .setup-summary { margin: 14px 0; padding: 17px 16px; border: 1px solid #dce5f2; border-radius: 15px; background: #f8fafc; }
 .setup-summary h2 { margin-bottom: 6px; font-size: 14px; }
@@ -223,6 +237,7 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
 .compact-action { width: fit-content!important; justify-self: end; padding: 0 15px; }
 .student-profile-hero { display: flex; flex-direction: column; align-items: center; padding: 10px 0 24px; text-align: center; }
 .student-profile-hero img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; }
+.student-profile-hero .avatar-initials { width: 88px; height: 88px; font-size: 25px; }
 .student-profile-hero h2 { margin-top: 17px; font-size: 25px; }
 .student-profile-hero p { margin: 6px 0 14px; color: #555; }
 .match-explanation { display: grid; gap: 14px; padding: 20px; border-radius: 17px; color: var(--color-navy); background: #e6faf5; }
@@ -230,12 +245,14 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
 .match-explanation p { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .match-explanation svg { width: 17px; color: var(--color-success); }
 .bio-copy { margin-top: 13px; color: #555; line-height: 1.6; }
+.profile-bio-copy { margin-top: 13px; color: #555; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .team-detail-name { margin: 26px 0 12px; font-size: 29px; }
 .team-label-row { display: flex; justify-content: space-between; align-items: center; }
 .team-category-pill { min-width: 180px; padding: 7px 14px; border-radius: 99px; background: #e2e8f0; text-align: center; font-size: 12px; font-weight: 600; }
 .team-member-list { display: grid; gap: 6px; margin-top: 12px; }
 .team-member { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 7px 11px; border-radius: 13px; background: #f8fafc; }
 .team-member img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.team-member .team-member-initials { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 50%; font-size: 15px; }
 .team-member div { display: grid; gap: 3px; }
 .team-member strong { color: var(--color-navy); font-size: 14px; }
 .team-member span { width: fit-content; min-width: 115px; padding: 4px 12px; border-radius: 99px; background: #e2e8f0; text-align: center; font-size: 10px; }
@@ -293,6 +310,7 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
 .chat-header { min-height: 64px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #dce5f2; }
 .chat-header > a,.chat-header > button { display: grid; place-items: center; border: 0; color: var(--color-navy); background: transparent; }
 .chat-header img,.chat-header .conversation-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+.chat-header .chat-person-avatar { width: 42px; height: 42px; font-size: 14px; }
 .chat-header div { display: grid; gap: 2px; }
 .chat-header small { color: #64748b; font-size: 10px; }
 .chat-header > button { margin-left: auto; }
@@ -309,6 +327,7 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
 .user-profile-page > h1 { margin-bottom: 3px; }
 .profile-summary { position: relative; min-height: 170px; display: flex; align-items: flex-start; gap: 15px; padding: 31px 15px; border: 1px solid #dce5f2; border-radius: 18px; background: #f8fafc; }
 .profile-summary img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.profile-summary .profile-summary-avatar { width: 72px; height: 72px; flex: 0 0 72px; font-size: 26px; }
 .profile-summary h2 { margin-top: 9px; font-size: 20px; }
 .profile-summary p { margin-top: 5px; color: #555; font-size: 12px; }
 .profile-summary > a { position: absolute; top: 7px; right: 8px; padding: 5px 9px; border: 1px solid var(--color-blue); border-radius: 99px; color: var(--color-blue); background: #fff; text-decoration: none; font-size: 10px; }
@@ -322,8 +341,8 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
 .profile-skills { margin-top: 19px; }
 .profile-skills-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 11px; }
 .profile-skills-list span { padding: 8px 11px; border: 1px solid #dce5f2; border-radius: 10px; color: var(--color-blue); background: #f8fafc; font-size: 12px; }
-.edit-profile-form label { gap: 5px; padding: 11px 13px; border: 1px solid #dce5f2; border-radius: 14px; background: #f8fafc; }
-.edit-profile-form input,.edit-profile-form textarea { min-height: 34px; padding: 3px 0; border: 0; background: transparent; }
+.edit-profile-form > label { gap: 5px; padding: 11px 13px; border: 1px solid #dce5f2; border-radius: 14px; background: #f8fafc; }
+.edit-profile-form > label input,.edit-profile-form > label textarea { min-height: 34px; padding: 3px 0; border: 0; background: transparent; }
 .edit-profile-form small { color: #64748b; font-size: 11px; font-weight: 400; }
 .settings-list { display: grid; gap: 10px; }
 .settings-item { border: 1px solid #dce5f2; border-radius: 14px; background: #f8fafc; overflow: hidden; }
@@ -357,6 +376,159 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
   .login-page { align-items: center; padding-top: 32px; }
   .login-switch-label { margin-top: 34px; }
 }
+
+/* Keep the mobile-first shell centered while using tablet/desktop width moderately. */
+@media (min-width: 600px) {
+  .app-shell,
+  .bottom-nav {
+    width: min(100%, 620px);
+  }
+}
+
+.team-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-width: 0;
+  margin-top: 14px;
+}
+
+.team-card-meta > span,
+.team-card-meta > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.team-card-meta > span {
+  color: var(--color-navy);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.team-card-meta > a {
+  margin-left: auto;
+  color: var(--color-blue);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.team-card-meta svg {
+  flex: 0 0 auto;
+}
+
+.app-shell:has(.chat-page)::before {
+  top: -150px;
+  left: -145px;
+}
+
+.chat-page {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.chat-header {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.chat-header > div strong {
+  overflow-wrap: anywhere;
+}
+
+.filter-backdrop {
+  z-index: 20;
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
+}
+
+.filter-sheet {
+  min-height: 0;
+  max-height: min(680px, calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.filter-sheet > * {
+  min-width: 0;
+}
+
+.filter-sheet .button {
+  position: sticky;
+  bottom: 0;
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
+.search-initial-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-top: 20px;
+  padding: 17px;
+  border: 1px solid #dce5f2;
+  border-radius: 15px;
+  color: var(--color-navy);
+  background: #f8fafc;
+}
+
+.search-initial-state > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--color-blue);
+}
+
+.search-initial-state h2 {
+  font-size: 16px;
+}
+
+.search-initial-state p {
+  margin-top: 5px;
+  color: #555;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.login-page {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+@media (max-height: 520px) {
+  .filter-backdrop {
+    align-items: flex-start;
+  }
+
+  .filter-sheet {
+    border-radius: 0 0 18px 18px;
+    padding-top: max(12px, env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 359px) {
+  .filter-sheet {
+    gap: 14px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .team-card-meta {
+    align-items: flex-start;
+  }
+
+  .team-card-meta > span {
+    font-size: 11px;
+  }
+}
 @media (max-width: 370px) {
   .page-content { padding-right: 17px; padding-left: 17px; }
   h1 { font-size: 27px; }
@@ -364,4 +536,168 @@ h3 { font-size: 17px; line-height: 1.45; font-weight: 700; }
   .student-top { gap: 8px; }
   .student-identity h3 { font-size: 15px; }
   .reward-pill { min-width: 120px; }
+}
+
+/* Small alignment and overflow corrections shared across app screens. */
+.page-content,
+.page-content > *,
+.app-shell > * {
+  min-width: 0;
+}
+
+.page-title-with-back {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.page-title-with-back > a {
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: -6px;
+  border-radius: 50%;
+}
+
+.student-identity h3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.match-badge,
+.date-tile,
+.avatar,
+.team-symbol,
+.profile-avatar {
+  flex-shrink: 0;
+}
+
+.skill-list {
+  flex-wrap: wrap;
+}
+
+.skill-list span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.event-meta,
+.team-label-row,
+.invite-status-row {
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.reward-pill,
+.team-category-pill {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.button,
+.button-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.profile-summary {
+  align-items: center;
+  padding-right: 90px;
+}
+
+.profile-summary > div {
+  min-width: 0;
+}
+
+.profile-summary h2,
+.profile-summary p,
+.conversation-row strong,
+.conversation-row p {
+  overflow-wrap: anywhere;
+}
+
+.chat-header > a,
+.chat-header > button {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+}
+
+.chat-header > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-composer button {
+  min-height: 48px;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.settings-item > button {
+  gap: 12px;
+  text-align: left;
+}
+
+.settings-item > button svg {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 370px) {
+  .profile-summary {
+    gap: 9px;
+    padding: 34px 78px 22px 11px;
+  }
+
+  .profile-summary .profile-summary-avatar {
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+    font-size: 21px;
+  }
+
+  .profile-summary h2 {
+    margin-top: 0;
+    font-size: 16px;
+  }
+
+  .profile-summary > a {
+    top: 7px;
+    right: 7px;
+  }
+
+  .chat-page {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .chat-composer {
+    gap: 7px;
+  }
+
+  .chat-composer button {
+    gap: 4px;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 700px) {
+  .app-shell {
+    overflow-x: clip;
+  }
+
+  .page-content {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
 }

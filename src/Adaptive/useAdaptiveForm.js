@@ -17,6 +17,16 @@ export function useAdaptiveForm(screen, { idle = false } = {}) {
   const [fieldErrors, setFieldErrors] = useState({});
   const [summary, setSummary] = useState('');
 
+  const clearFieldError = (name) => {
+    setFieldErrors((current) => {
+      if (!current[name]) return current;
+      const next = { ...current };
+      delete next[name];
+      if (Object.keys(next).length === 0) setSummary('');
+      return next;
+    });
+  };
+
   // Runs the rules, counts every failure as an error, returns true if all passed.
   const validate = (form, rules) => {
     const found = {};
@@ -48,11 +58,13 @@ export function useAdaptiveForm(screen, { idle = false } = {}) {
     validate,
     fieldErrors,
     summary,
+    clearFieldError,
     fieldProps,
     hesitationProps,
     simplified: ui.simplified,
     showOptionalFields: ui.showOptionalFields,
     totalErrors,
+    recordError,
     hesitationCount,
     status: {
       announcement: ui.announcement,
