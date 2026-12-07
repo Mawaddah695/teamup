@@ -1,0 +1,233 @@
+/* ---------- Adaptive helpers ---------- */
+.page-adaptive-status { padding: 0 20px 16px; }
+.page-adaptive-status .adaptive-status { margin: 0; }
+.app-shell.adaptive-simplified .page-subtitle,
+.app-shell.adaptive-simplified .event-description,
+.app-shell.adaptive-simplified .bio-copy { display: none; }
+@media (min-width: 700px) {
+  .page-adaptive-status { padding-right: 32px; padding-left: 32px; }
+}
+.adaptive-status {
+  margin: 8px 0;
+}
+
+.adaptive-hint {
+  font-size: 14px;
+  color: #172554;
+  background: #E2E8F0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 6px 0;
+}
+
+.adaptive-live {
+  font-size: 14px;
+  min-height: 18px;
+  color: #172554;
+}
+
+.adaptive-contrast-btn {
+  font-size: 14px;
+  background: transparent;
+  border: 1px solid #172554;
+  color: #172554;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.adaptive-error {
+  display: block;
+  color: #B91C1C;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.adaptive-show-optional {
+  font-size: 14px;
+  background: transparent;
+  border: 1px dashed #2563EB;
+  color: #2563EB;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 8px 0;
+  cursor: pointer;
+}
+
+input[aria-invalid="true"] {
+  border: 2px solid #B91C1C !important;
+}
+
+/* ---------- Friction log panel ---------- */
+.friction-panel {
+  position: static;
+  width: 100%;
+  max-height: 32vh;
+  overflow: auto;
+  margin: 20px 0;
+  background: #172554;
+  color: #fff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.friction-panel ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.friction-panel li {
+  padding: 2px 0;
+  border-top: 1px solid rgba(255,255,255,.2);
+}
+
+.friction-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.friction-head button {
+  background: #fff;
+  color: #172554;
+  border: 0;
+  border-radius: 6px;
+  margin-left: 6px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* ---------- Auto high-contrast mode ---------- */
+:root.high-contrast body,
+:root.high-contrast .app-shell,
+:root.high-contrast .login-page,
+:root.high-contrast main {
+  background: #fff !important;
+  color: #000 !important;
+}
+
+:root.high-contrast * {
+  color: #000 !important;
+  text-shadow: none !important;
+}
+
+:root.high-contrast input,
+:root.high-contrast select,
+:root.high-contrast textarea {
+  background: #fff !important;
+  border: 2px solid #000 !important;
+}
+
+:root.high-contrast article,
+:root.high-contrast .student-card,
+:root.high-contrast .event-card {
+  background: #fff !important;
+  border: 2px solid #000 !important;
+}
+
+/* Buttons */
+:root.high-contrast .button-blue,
+:root.high-contrast .button-navy,
+:root.high-contrast .button-danger,
+:root.high-contrast .button-success,
+:root.high-contrast button[type="submit"] {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #000 !important;
+}
+
+:root.high-contrast .button-blue *,
+:root.high-contrast .button-navy *,
+:root.high-contrast .button-danger *,
+:root.high-contrast .button-success *,
+:root.high-contrast button[type="submit"] * {
+  color: #fff !important;
+}
+
+:root.high-contrast .button-outline {
+  background: #fff !important;
+  color: #000 !important;
+  border: 2px solid #000 !important;
+}
+
+/* Preference sections */
+:root.high-contrast .preference-section {
+  background: #fff !important;
+  color: #000 !important;
+  border: none !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+
+/* Preference options: rounded, accessible selection buttons */
+:root.high-contrast .preference-section button,
+:root.high-contrast .choice-chip {
+  background: #fff !important;
+  color: #000 !important;
+  border: 2px solid #000 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+
+:root.high-contrast .preference-section button.selected,
+:root.high-contrast .choice-chip.selected {
+  background: #000 !important;
+  color: #fff !important;
+  border: 2px solid #000 !important;
+}
+
+:root.high-contrast .preference-section button.selected *,
+:root.high-contrast .choice-chip.selected * {
+  color: #fff !important;
+}
+
+/* Other adaptive elements */
+:root.high-contrast .match-badge {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+:root.high-contrast .match-badge * {
+  color: #fff !important;
+}
+
+:root.high-contrast .adaptive-hint {
+  background: #fff !important;
+  border: 2px solid #000 !important;
+}
+
+:root.high-contrast .adaptive-error,
+:root.high-contrast .form-error {
+  color: #7f0000 !important;
+  font-weight: 700;
+}
+
+:root.high-contrast a {
+  text-decoration: underline;
+}
+
+:root.high-contrast .adaptive-contrast-btn {
+  border: 2px solid #000 !important;
+  background: #fff !important;
+}
+
+/* Rounded preference buttons in high-contrast mode */
+:root.high-contrast .choice-row .choice-chip {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border-radius: 999px !important;
+  outline-offset: 3px !important;
+}
+
+:root.high-contrast .choice-row .choice-chip:focus {
+  border-radius: 999px !important;
+}
+
+:root.high-contrast .choice-row .choice-chip:focus-visible {
+  outline: 2px solid #000 !important;
+  border-radius: 999px !important;
+}
