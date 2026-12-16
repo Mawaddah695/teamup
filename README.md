@@ -1,16 +1,58 @@
-# React + Vite
+# TeamUP
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Project Overview
+**TeamUP** is a web-based platform designed to help university students discover hackathons and competitions, create teams, find potential teammates, and collaborate effectively with other students.
 
-Currently, two official plugins are available:
+## Key Features
+- **Hackathon & Competition Discovery:** Browse and explore upcoming hackathons and student competitions.
+- **Team Creation & Management:** Create new teams, define required roles, and manage team members.
+- **Teammate Discovery & Recommendations:** Explore potential teammates based on skills and project needs *(UI/UX prototype placeholder ready for future AI integration)*.
+- **Team Invitations & Join Requests:** Send and manage team invitations and join requests seamlessly.
+- **User Profiles & Skill Information:** Showcase technical skills, roles, and academic background.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Technologies Used
+- **Frontend:** React 19, Vite, React Router, Lucide React (Icons), CSS
+- **Backend & Database:** Supabase (Authentication & Database)
+- **AI / Smart Recommendations:** Designed and integrated at the UI/UX level as a dedicated recommendation interface (planned for future backend/ML model integration)
+- **Design & Prototyping:** Figma
+- **Deployment:** Vercel
 
-## React Compiler
+## Installation and Setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/Mawaddah695/teamup.git
+   cd teamup
+   ```
+2. **Install the required dependencies:**
+  ```bash
+  npm install
+  ```
+  
+3. **Configure the environment variables:**
 
-## Expanding the ESLint configuration
+    Create a .env file in the root directory and add your Supabase credentials:
+  ```bash
+  VITE_SUPABASE_URL=your_supabase_project_url
+  VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+  ```
+ (Note: Never commit your local .env file or secret keys to the repository).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+4. **Run the development server:**
+   
+  ```bash
+  npm run dev
+  ```
+
+## Project Team (Daisy) 
+* Mawaddah Alahdal
+
+* Mysaa Fatani
+
+* Ayah Abbas
+
+## Links 
+* Live Application: https://teamup-theta.vercel.app/
+
+* Figma Design: https://www.figma.com/proto/4QSS5ngdumryPpI9v2hArQ/TeamUp-Prototype
+ 
